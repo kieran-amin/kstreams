@@ -7,8 +7,9 @@ const ids = x => ({ simkl: x.simkl, tmdb: String(x.tmdb), imdb: x.imdb, slug: x.
 const per = 10, seasonOf = n => ({ s: Math.floor((n - 1) / per) + 1, e: (n - 1) % per + 1 });
 const count = x => Math.min(Math.max(x.total, 8), 60);
 const epDate = (x, n, c) => n > c ? iso(-7 * (n - c)) : iso((c - n) * 7 + (x.fresh ? 0.5 : 300));
-async function init() {
-  if (D) return D; const j = await (await fetch('demo.json')).json(); D = { tv: j.tv.map(row), mv: j.mv.map(row) };
+let making; const init = () => making || (making = build().catch(e => { making = null; throw e; })); // once, however many requests arrive together
+async function build() {
+  const j = await (await fetch('demo.json')).json(); D = { tv: j.tv.map(row), mv: j.mv.map(row) };
   const T = D.tv, M = D.mv;
   T.forEach((x, i) => { x.fresh = i > 9 && i % 3 === 0; x.airing = i > 9 && i % 4 === 1; });
   T.slice(0, 5).forEach((x, i) => put(x, 'watching', 14 + i * 3, i * 2.3 + 1)); T.slice(10, 21).forEach((x, i) => put(x, 'watching', i % 4 === 3 ? count(x) : 2 + i, i * 1.7 + .4));
@@ -47,6 +48,8 @@ async function answer(u, o) {
   await init(); const p = u.pathname.slice(1).replace(/^3\//, ''), q = u.searchParams;
   if (u.host === 'api.simkl.com') {
     if (o.method === 'DELETE') { state.playback = state.playback.filter(x => x.id !== +p.split('/').pop()); return {}; }
+    if (p === 'oauth2/device') { state.polls = 0; return { device_code: 'demo', user_code: 'DEMO-CODE', verification_uri: 'https://simkl.com/pin', verification_uri_complete: 'https://simkl.com/pin?user_code=DEMO-CODE', expires_in: 900, interval: 1 }; }
+    if (p === 'oauth2/token') return ++state.polls > 2 ? { access_token: 'demo', refresh_token: 'demo', expires_in: 9e6 } : {}; // the third look finds the PIN typed
     if (o.method === 'POST') return p.startsWith('oauth2') ? {} : write(p, JSON.parse(o.body));
     if (p === 'sync/activities') { const b = { all: state.rev, playback: 'p', removed_from_list: state.removed }; return { all: state.rev, tv_shows: b, movies: b, anime: { all: 'a' } }; }
     if (p === 'sync/playback') return state.playback;

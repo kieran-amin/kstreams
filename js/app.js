@@ -417,7 +417,9 @@ async function pasteSetup() {
 async function signInFlow() {
   if (!C.clientId()) { keysSheet(); return toast('Add the Simkl Client ID first'); }
   let d; try { d = await simkl.startSignIn(); } catch (e) { return toast(e.message || 'No connection', '', null, 7000); }
-  sheet(html`<h2>Connect Simkl</h2><p>Open Simkl, allow access, then come back here.</p><div class="code">${d.user_code}</div><a class="btn on wide" href="${/^https:\/\/simkl\.com\//.test(d.verification_uri_complete) ? d.verification_uri_complete : 'https://simkl.com/pin'}" target="_blank" rel="noopener">Open Simkl</a><button class="btn wide" data-act="close">Cancel</button>`); stopSignIn = false;
+  // The link never carries the PIN: each person signs in to their own Simkl and types it there.
+  sheet(html`<h2>Connect your Simkl</h2><p>This is your PIN. Open Simkl, sign in to your own account, type the PIN and allow access. Then come back here.</p><div class="code">${d.user_code}</div><a class="btn on wide" href="https://simkl.com/pin" target="_blank" rel="noopener">Open Simkl</a><button class="btn wide" data-act="pin">Copy PIN</button><button class="btn wide" data-act="close">Cancel</button>`,
+    { pin: () => navigator.clipboard.writeText(d.user_code).then(() => toast('PIN copied'), () => toast('Could not copy. Type the PIN instead.')) }); stopSignIn = false;
   try { if (await simkl.waitForSignIn(d, () => stopSignIn)) { closeSheet(); toast('Simkl connected'); await sync(true); fresh(); } } catch (e) { closeSheet(); toast(e.message, '', null, 7000); }
 }
 function rowsSheet(v) {

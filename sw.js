@@ -1,5 +1,5 @@
 // Offline shell. tools/build.mjs replaces the two lines below; in development this file is not registered.
-const VERSION = '9d70c04b32', FILES = ["./","app.css","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","index.html","js/app.js","js/catalog.js","js/config.js","js/logic.js","js/motion.js","js/net.js","js/simkl.js","js/spring.js","js/store.js","js/ui.js","manifest.webmanifest","quicklaughs.json"];
+const VERSION = '5bac8e948c', FILES = ["./","app.css","icons/icon-180.png","icons/icon-192.png","icons/icon-512.png","index.html","js/app.js","js/catalog.js","js/config.js","js/logic.js","js/motion.js","js/net.js","js/simkl.js","js/spring.js","js/store.js","js/ui.js","manifest.webmanifest","quicklaughs.json"];
 const SHELL = 'shell-' + VERSION, PICS = 'pics-1', MAX = 500;
 self.addEventListener('install', e => e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== SHELL && k !== PICS).map(k => caches.delete(k)))).then(() => self.clients.claim())));

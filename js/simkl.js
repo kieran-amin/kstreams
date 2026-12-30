@@ -125,6 +125,8 @@ export class Simkl {
     const settled = sent.filter(o => changed || this.now() - o.sentAt > 6e5).map(o => o.id);
     if (this.account !== account) throw new SignInNeeded();
     // Everything arrived: save it together, the snapshot last.
+    const gone = this.ops.filter(o => o.t === 'playback' && o.state === 'sent').map(o => o.pid); // deleted while this sync ran
+    playback = playback.filter(p => !gone.includes(p.id));
     this.lib = lib; this.playback = playback; this.acts = acts;
     this.ops = this.ops.filter(o => !settled.includes(o.id));
     if (changed) { await this.store.set('lib', lib); await this.store.set('playback', playback); }
